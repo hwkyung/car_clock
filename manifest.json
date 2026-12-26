@@ -1,0 +1,25 @@
+{
+  "name": "차량용 OLED 세로 시계",
+  "short_name": "차량시계",
+  "description": "갤럭시 S23 FE 세로 거치용 트루 블랙 OLED 시계·날짜·날씨",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
