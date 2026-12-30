@@ -1,4 +1,4 @@
-const CACHE_NAME = 'car-clock-oled-v1';
+const CACHE_NAME = 'car-clock-oled-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -37,7 +37,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell: cache-first, fall back to network
+  // Page navigations and HTML: network first so updates reach the
+  // installed app, falling back to the cache when offline.
+  const isPage = event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html');
+  if (isPage) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Static assets (icons, manifest): cache-first, fall back to network
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((response) => {

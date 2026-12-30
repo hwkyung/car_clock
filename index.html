@@ -809,7 +809,8 @@
             fetchWeather(currentCoords.lat, currentCoords.lon, currentCoords.label);
           },
           () => {
-            currentCoords = { ...DEFAULT_COORDS };
+            // Keep the last known position instead of jumping back to the
+            // default location when GPS is temporarily unavailable.
             fetchWeather(currentCoords.lat, currentCoords.lon, currentCoords.label);
           },
           { enableHighAccuracy: false, timeout: 6000, maximumAge: 600000 }
@@ -923,9 +924,9 @@
       updateClock();
       setInterval(updateClock, 1000);
       setInterval(runPixelShift, 60000);
-      setInterval(() => {
-        fetchWeather(currentCoords.lat, currentCoords.lon, currentCoords.label);
-      }, 15 * 60 * 1000);
+      // Re-locate on every refresh so the weather follows the car
+      // instead of staying at the departure point.
+      setInterval(locateAndFetchWeather, 15 * 60 * 1000);
 
       locateAndFetchWeather();
       requestWakeLock(false);
