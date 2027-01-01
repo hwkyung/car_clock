@@ -510,7 +510,7 @@
       ];
 
       const defaultPrefs = {
-        use24h: true,
+        use24h: false,
         langKo: true,
         burnIn: true,
         amber: false,
@@ -519,6 +519,14 @@
       };
 
       let prefs = loadPrefs();
+      // One-time migration: switch existing installs to 12-hour display
+      try {
+        if (!localStorage.getItem('s23fe_car_clock_12h_migrated')) {
+          prefs.use24h = false;
+          localStorage.setItem('s23fe_car_clock_12h_migrated', '1');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        }
+      } catch (e) {}
       let wakeLockSentinel = null;
       let shiftIndex = 0;
       let autoHideTimer = null;
@@ -626,7 +634,7 @@
           ampmBadge.textContent = '';
           timeHour.textContent = String(hours).padStart(2, '0');
         } else {
-          ampmBadge.textContent = hours >= 12 ? 'PM' : 'AM';
+          ampmBadge.textContent = '';
           hours = hours % 12;
           if (hours === 0) hours = 12;
           timeHour.textContent = String(hours).padStart(2, '0');
